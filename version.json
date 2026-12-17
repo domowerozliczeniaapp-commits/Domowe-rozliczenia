@@ -1,6 +1,28 @@
 {
-  "version": "4.3-test.3",
-  "build": 43003,
+  "version": "4.3-test.4",
+  "build": 43004,
   "channel": "test43",
-  "production_ready": false
+  "production_ready": false,
+  "history": [
+    {
+      "build": 43004,
+      "date": "2026-12-17",
+      "description": "Historia wydań oraz ukrycie zakładek Mieszkańcy i Ustawienia dla obserwatora."
+    },
+    {
+      "build": 43003,
+      "date": "2026-12-17",
+      "description": "Publikowanie pakietów ZIP z panelu administratora."
+    },
+    {
+      "build": 43002,
+      "date": "2026-12-17",
+      "description": "Test wykrywania nowego wydania i poprawa wyglądu nieaktywnego przycisku instalacji."
+    },
+    {
+      "build": 43001,
+      "date": "2026-12-17",
+      "description": "Panel sprawdzania aktualizacji i zmiana mechanizmu pamięci podręcznej."
+    }
+  ]
 }
