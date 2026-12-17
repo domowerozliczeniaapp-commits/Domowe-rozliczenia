@@ -1,14 +1,46 @@
 <!doctype html>
-<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Test modułu aktualizacji</title><style>body{font:16px system-ui,sans-serif;background:#f3f5fa;color:#172238;margin:0;padding:24px}main{max-width:520px;margin:auto;background:white;border-radius:16px;padding:24px}button{background:#315fcf;color:white;border:0;border-radius:9px;padding:14px;font:inherit;width:100%;margin:12px 0}button:disabled{opacity:.5}#result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5fa;padding:14px;border-radius:9px}a{color:#315fcf}</style></head><body><main><h1>Test modułu aktualizacji</h1><p>Test odczytu uprawnień bieżącej sesji. Nie publikuje plików i nie zmienia danych.</p><button id="run">Sprawdź dostęp</button><div id="result" role="status" aria-live="polite">Nie wykonano testu.</div><p><a href="./">Wróć do aplikacji</a></p></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Test modułu aktualizacji</title><style>body{font:16px system-ui,sans-serif;background:#f3f5fa;color:#172238;margin:0;padding:24px}main{max-width:520px;margin:auto;background:white;border-radius:16px;padding:24px}button{background:#315fcf;color:white;border:0;border-radius:9px;padding:14px;font:inherit;width:100%;margin:12px 0}button:disabled{opacity:.5}#result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5fa;padding:14px;border-radius:9px}a{color:#315fcf}</style></head><body><main><h1>Test modułu aktualizacji</h1><p>Sprawdzenie dostępu i pakietu ZIP nie zmienia danych. Publikacja wymaga osobnego przycisku i potwierdzenia.</p><button id="run">Sprawdź dostęp</button><div id="result" role="status" aria-live="polite">Nie wykonano testu.</div><div class="item" id="publisherBox"><h3>Publikowanie nowej wersji TEST</h3><p class="muted">Wyłącznie zaufany ZIP z plikami index.html i version.json. Następny numer wydania, maksymalnie 512 KB. Publikacja nie wykonuje migracji SQL.</p><label for="releaseZip">Pakiet ZIP</label><input id="releaseZip" type="file" accept=".zip,application/zip"><div class="actions"><button type="button" class="btn secondary" id="validateZip" disabled>Sprawdź pakiet</button><button type="button" class="btn accent" id="publishZip" disabled>Opublikuj wersję TEST</button></div><p id="publisherStatus" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere">Wybierz pakiet ZIP.</p></div><p><a href="./">Wróć do aplikacji</a></p></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const origin='https://release-premium-4-3-domowe-rozliczenia.domowerozliczeniaapp.workers.dev';
 const endpoint='https://domowe-rozliczenia-updater-test.domowerozliczeniaapp.workers.dev/';
 const out=document.getElementById('result'),button=document.getElementById('run');
+ const db=window.supabase.createClient('https://kieoujegosnmbwvljqix.supabase.co','sb_publishable_C1LmEMApsrA9mnX0kx9vMw_ydKX9wBb',{auth:{detectSessionInUrl:false}});
 button.addEventListener('click',async()=>{button.disabled=true;out.textContent='Sprawdzanie…';try{
  if(location.origin!==origin){out.textContent='Otwórz ten plik na stałym adresie gałęzi testowej.';return;}
  if(!window.supabase)throw new Error('SDK Supabase niedostępne');
- const db=window.supabase.createClient('https://kieoujegosnmbwvljqix.supabase.co','sb_publishable_C1LmEMApsrA9mnX0kx9vMw_ydKX9wBb',{auth:{detectSessionInUrl:false}});
+
  const {data,error}=await db.auth.getSession();if(error||!data.session){out.textContent='Brak sesji. Zaloguj się w aplikacji na tym samym adresie i wróć tutaj.';return;}
  const response=await fetch(endpoint,{method:'GET',headers:{Authorization:'Bearer '+data.session.access_token},cache:'no-store',redirect:'error',credentials:'omit'});
  const payload=await response.json();out.textContent='HTTP '+response.status+'\n'+String(payload.message||'Brak komunikatu');
  }catch(e){out.textContent='Nie udało się wykonać testu. Sprawdź połączenie, wdrożenie Workera i CORS.';}finally{button.disabled=false;}});
+
+function initPublisher(client, allowed) {
+ const el=id=>document.getElementById(id);
+ const file=el('releaseZip'), validate=el('validateZip'), publish=el('publishZip'), status=el('publisherStatus');
+ const origin='https://release-premium-4-3-domowe-rozliczenia.domowerozliczeniaapp.workers.dev', endpoint='https://domowe-rozliczenia-updater-test.domowerozliczeniaapp.workers.dev';
+ let checked=null, running=false;
+ function refresh(){validate.disabled=running||!file.files[0];publish.disabled=running||!checked||checked.file!==file.files[0];file.disabled=running;}
+ file.addEventListener('change',()=>{checked=null;status.textContent=file.files[0]?'Wybrano: '+file.files[0].name:'Wybierz pakiet ZIP.';refresh();});
+ async function run(publishing){
+  if(running||!allowed())return;
+  if(location.origin!==origin){status.textContent='Użyj stałego adresu aplikacji testowej.';return;}
+  const selected=file.files[0];if(!selected)return;
+  if(selected.size>524288||selected.size===0){checked=null;status.textContent='Nieprawidłowy rozmiar ZIP (limit 512 KB).';refresh();return;}
+  if(publishing&&(!checked||checked.file!==selected))return;
+  if(publishing&&!confirm('Opublikować wydanie '+checked.build+' wyłącznie w gałęzi release-premium-4.3?'))return;
+  running=true;refresh();status.textContent=publishing?'Publikowanie…':'Sprawdzanie pakietu…';
+  try {
+   const {data,error}=await client.auth.getSession();if(error||!data.session||!allowed())throw Error('Zaloguj się jako administrator.');
+   const response=await fetch(endpoint+(publishing?'/publish':'/validate'),{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/zip'},body:selected,cache:'no-store',credentials:'omit',redirect:'error'});
+   const result=await response.json();
+   status.textContent='HTTP '+response.status+'\n'+String(result.message||'Brak komunikatu');
+   if(!response.ok){checked=null;return;}
+   if(!publishing){if(!Number.isSafeInteger(result.build)||!Array.isArray(result.files))throw Error('Nieprawidłowa odpowiedź walidacji.');checked={file:selected,build:result.build};status.textContent+='\nWydanie: '+result.build+'\nPliki: '+result.files.join(', ');}
+   else{checked=null;status.textContent+='\nCommit: '+String(result.commit||'')+'\nSprawdź status wdrożenia w Cloudflare przed instalacją.';}
+  }catch(e){checked=null;status.textContent=publishing?'Nie potwierdzono publikacji. Sprawdź GitHub przed ponowną próbą.':'Nie udało się sprawdzić pakietu: '+e.message;}
+  finally{running=false;refresh();}
+ }
+ validate.addEventListener('click',()=>run(false));publish.addEventListener('click',()=>run(true));refresh();
+}
+
+initPublisher(db,()=>true);
 </script></body></html>
