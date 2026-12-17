@@ -1,9 +1,14 @@
 {
-  "version": "4.3-test.4",
-  "build": 43004,
+  "version": "4.3-test.5",
+  "build": 43005,
   "channel": "test43",
   "production_ready": false,
   "history": [
+    {
+      "build": 43005,
+      "date": "2026-12-17",
+      "description": "Kontrolowane przywracanie kodu wydania 4 jako nowe wydanie."
+    },
     {
       "build": 43004,
       "date": "2026-12-17",
