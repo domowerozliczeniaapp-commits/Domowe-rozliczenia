@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Test modułu aktualizacji</title><style>body{font:16px system-ui,sans-serif;background:#f3f5fa;color:#172238;margin:0;padding:24px}main{max-width:520px;margin:auto;background:white;border-radius:16px;padding:24px}button{background:#315fcf;color:white;border:0;border-radius:9px;padding:14px;font:inherit;width:100%;margin:12px 0}button:disabled{opacity:.5}#result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5fa;padding:14px;border-radius:9px}a{color:#315fcf}</style></head><body><main><h1>Test modułu aktualizacji</h1><p>Test odczytu uprawnień bieżącej sesji. Nie publikuje plików i nie zmienia danych.</p><button id="run">Sprawdź dostęp</button><div id="result" role="status" aria-live="polite">Nie wykonano testu.</div><p><a href="./">Wróć do aplikacji</a></p></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const origin='https://release-premium-4-3-domowe-rozliczenia.domowerozliczeniaapp.workers.dev';
+const endpoint='https://domowe-rozliczenia-updater-test.domowerozliczeniaapp.workers.dev/';
+const out=document.getElementById('result'),button=document.getElementById('run');
+button.addEventListener('click',async()=>{button.disabled=true;out.textContent='Sprawdzanie…';try{
+ if(location.origin!==origin){out.textContent='Otwórz ten plik na stałym adresie gałęzi testowej.';return;}
+ if(!window.supabase)throw new Error('SDK Supabase niedostępne');
+ const db=window.supabase.createClient('https://kieoujegosnmbwvljqix.supabase.co','sb_publishable_C1LmEMApsrA9mnX0kx9vMw_ydKX9wBb',{auth:{detectSessionInUrl:false}});
+ const {data,error}=await db.auth.getSession();if(error||!data.session){out.textContent='Brak sesji. Zaloguj się w aplikacji na tym samym adresie i wróć tutaj.';return;}
+ const response=await fetch(endpoint,{method:'GET',headers:{Authorization:'Bearer '+data.session.access_token},cache:'no-store',redirect:'error',credentials:'omit'});
+ const payload=await response.json();out.textContent='HTTP '+response.status+'\n'+String(payload.message||'Brak komunikatu');
+ }catch(e){out.textContent='Nie udało się wykonać testu. Sprawdź połączenie, wdrożenie Workera i CORS.';}finally{button.disabled=false;}});
+</script></body></html>
