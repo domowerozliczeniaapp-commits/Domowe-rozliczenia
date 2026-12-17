@@ -1,9 +1,14 @@
 {
-  "version": "4.3-test.7",
-  "build": 43007,
+  "version": "4.3-test.8",
+  "build": 43008,
   "channel": "test43",
   "production_ready": false,
   "history": [
+    {
+      "build": 43008,
+      "date": "2026-12-17",
+      "description": "Podgląd i przywracanie kopii danych z chmury z kontrolą wersji danych oraz kopią bezpieczeństwa."
+    },
     {
       "build": 43007,
       "date": "2026-12-17",
