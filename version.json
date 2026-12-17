@@ -1,9 +1,14 @@
 {
-  "version": "4.3-test.6",
-  "build": 43006,
+  "version": "4.3-test.7",
+  "build": 43007,
   "channel": "test43",
   "production_ready": false,
   "history": [
+    {
+      "build": 43007,
+      "date": "2026-12-17",
+      "description": "Przywrocono kod wydania 4. Dane i baza bez zmian."
+    },
     {
       "build": 43006,
       "date": "2026-12-17",
