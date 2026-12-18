@@ -1,9 +1,14 @@
 {
-  "version": "4.3-test.8",
-  "build": 43008,
+  "version": "4.3-test.9",
+  "build": 43009,
   "channel": "test43",
   "production_ready": false,
   "history": [
+    {
+      "build": 43009,
+      "date": "2026-12-18",
+      "description": "Nawigacja po miesiącach, filtry rachunków, porównania kosztów, karty mieszkańców i PDF, uporządkowane ustawienia i kopie zapasowe, motyw jasny/ciemny/automatyczny."
+    },
     {
       "build": 43008,
       "date": "2026-12-17",
