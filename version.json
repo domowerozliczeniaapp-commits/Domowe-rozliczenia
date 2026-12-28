@@ -1,0 +1,58 @@
+{
+  "version": "4.3",
+  "build": 43010,
+  "channel": "production43",
+  "production_ready": false,
+  "history": [
+    {
+      "build": 43010,
+      "date": "2026-12-25",
+      "description": "Pakiet produkcyjny przygotowany na podstawie przetestowanego wydania 9. Osobny kanał produkcyjny; publikowanie ZIP i odzyskiwanie kodu pozostają wyłączone do konfiguracji modułu produkcyjnego."
+    },
+    {
+      "build": 43009,
+      "date": "2026-12-18",
+      "description": "Nawigacja po miesiącach, filtry rachunków, porównania kosztów, karty mieszkańców i PDF, uporządkowane ustawienia i kopie zapasowe, motyw jasny/ciemny/automatyczny."
+    },
+    {
+      "build": 43008,
+      "date": "2026-12-17",
+      "description": "Podgląd i przywracanie kopii danych z chmury z kontrolą wersji danych oraz kopią bezpieczeństwa."
+    },
+    {
+      "build": 43007,
+      "date": "2026-12-17",
+      "description": "Przywrocono kod wydania 4. Dane i baza bez zmian."
+    },
+    {
+      "build": 43006,
+      "date": "2026-12-17",
+      "description": "Przywrocono kod wydania 4. Dane i baza bez zmian."
+    },
+    {
+      "build": 43005,
+      "date": "2026-12-17",
+      "description": "Kontrolowane przywracanie kodu wydania 4 jako nowe wydanie."
+    },
+    {
+      "build": 43004,
+      "date": "2026-12-17",
+      "description": "Historia wydań oraz ukrycie zakładek Mieszkańcy i Ustawienia dla obserwatora."
+    },
+    {
+      "build": 43003,
+      "date": "2026-12-17",
+      "description": "Publikowanie pakietów ZIP z panelu administratora."
+    },
+    {
+      "build": 43002,
+      "date": "2026-12-17",
+      "description": "Test wykrywania nowego wydania i poprawa wyglądu nieaktywnego przycisku instalacji."
+    },
+    {
+      "build": 43001,
+      "date": "2026-12-17",
+      "description": "Panel sprawdzania aktualizacji i zmiana mechanizmu pamięci podręcznej."
+    }
+  ]
+}
