@@ -1,9 +1,14 @@
 {
   "version": "4.3",
-  "build": 43011,
+  "build": 43012,
   "channel": "production43",
   "production_ready": false,
   "history": [
+    {
+      "build": 43012,
+      "date": "2026-12-29",
+      "description": "Diagnostyka produkcyjnego systemu aktualizacji i zgodność testu kont z backendem 43012. Publikacja ZIP oraz odzyskiwanie pozostają wyłączone."
+    },
     {
       "build": 43011,
       "date": "2026-12-28",
