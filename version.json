@@ -1,9 +1,14 @@
 {
   "version": "4.3",
-  "build": 43012,
+  "build": 43013,
   "channel": "production43",
   "production_ready": false,
   "history": [
+    {
+      "build": 43013,
+      "date": "2026-12-29",
+      "description": "Poprawka numeru zainstalowanej wersji i walidacja pakietów ZIP bez publikowania."
+    },
     {
       "build": 43012,
       "date": "2026-12-29",
