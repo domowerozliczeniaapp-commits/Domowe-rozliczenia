@@ -1,9 +1,14 @@
 {
   "version": "4.3",
-  "build": 43014,
+  "build": 43015,
   "channel": "production43",
   "production_ready": false,
   "history": [
+    {
+      "build": 43015,
+      "date": "2026-12-29",
+      "description": "Kontrolna publikacja ZIP — wyłącznie numer wersji i historia aktualizacji."
+    },
     {
       "build": 43014,
       "date": "2026-12-29",
