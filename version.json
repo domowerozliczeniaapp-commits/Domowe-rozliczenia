@@ -1,9 +1,14 @@
 {
   "version": "4.3",
-  "build": 43017,
+  "build": 43018,
   "channel": "production43",
   "production_ready": false,
   "history": [
+    {
+      "build": 43018,
+      "date": "2026-12-29",
+      "description": "Tworzenie i test automatycznych loginów bez aktywacji kont. Zachowano logowanie e-mailem administratora."
+    },
     {
       "build": 43017,
       "date": "2026-12-29",
