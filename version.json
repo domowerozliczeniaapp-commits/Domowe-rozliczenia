@@ -1,9 +1,14 @@
 {
   "version": "4.3",
-  "build": 43018,
+  "build": 43019,
   "channel": "production43",
   "production_ready": false,
   "history": [
+    {
+      "build": 43019,
+      "date": "2026-12-29",
+      "description": "Awaryjne przywrócenie zatwierdzonego kodu wydania 43015. Dane bez zmian."
+    },
     {
       "build": 43018,
       "date": "2026-12-29",
