@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://zfmlfgpofjhjpnzqitpm.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#101a2d">
+<title>Domowe Rozliczenia — odzyskiwanie</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f5fa;--card:#fff;--ink:#172238;--muted:#65718a;--line:#dce1ea;--accent:#315dde;--danger:#a6263d}*{box-sizing:border-box}body{margin:0;padding:24px 16px;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}main{max-width:560px;margin:0 auto}header{margin-bottom:20px}h1{font-size:26px;line-height:1.2;margin:8px 0}h2{font-size:18px;margin:0 0 12px}.card{padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--card);margin:14px 0}p{margin:8px 0 14px}.muted{color:var(--muted);font-size:14px}label{display:block;font-weight:600;margin:12px 0 5px}input,select,button{width:100%;border-radius:9px;padding:12px;font:inherit;border:1px solid var(--line);color:inherit;background:var(--card)}button{margin-top:12px;background:var(--accent);border-color:transparent;color:#fff;font-weight:600}button.secondary{background:var(--card);color:var(--ink);border-color:var(--line)}button.danger{background:var(--danger)}button:disabled{opacity:.45}a{color:var(--accent)}#notice{white-space:pre-wrap;overflow-wrap:anywhere;min-height:44px}[hidden]{display:none!important}@media(prefers-color-scheme:dark){:root{--bg:#101a2d;--card:#192740;--ink:#eef2f8;--muted:#b3bed1;--line:#35445d;--accent:#799cff;--danger:#b43e54}button:not(.secondary){color:#101a2d}button.danger{color:#fff}}
+</style>
+</head>
+<body><main>
+<header><div class="muted">DOMOWE ROZLICZENIA PREMIUM 4.3</div><h1>Panel awaryjny</h1><p>Odzyskiwanie kodu aplikacji. Rachunki, wpłaty, liczniki i kopie danych nie są cofane.</p><a href="./index.html">Wróć do aplikacji</a></header>
+<section class="card" id="login"><h2>Logowanie administratora</h2><p class="muted">Użyj dotychczasowego adresu e-mail i hasła administratora. Sesja tego panelu nie jest zapisywana w pamięci przeglądarki.</p><form id="form"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required><label for="password">Hasło</label><input id="password" type="password" autocomplete="current-password" required><button id="loginBtn" type="submit">Zaloguj</button></form></section>
+<section class="card" id="panel" hidden><h2>Przywrócenie zatwierdzonej wersji</h2><p>Aktualne wydanie GitHub: <b id="build">—</b></p><p id="mode" class="muted"></p><label for="target">Wersja kodu do przywrócenia</label><select id="target"></select><button id="refresh" type="button" class="secondary">Odśwież stan</button><button id="validate" type="button" class="secondary">Sprawdź możliwość przywrócenia</button><button id="restore" type="button" class="danger" disabled>Przywróć kod jako nowe wydanie</button><button id="logout" type="button" class="secondary">Wyloguj</button></section>
+<section class="card"><h2>Wynik</h2><div id="notice" role="status" aria-live="polite">Zaloguj się, aby sprawdzić dostęp.</div></section>
+</main><script src="./config.js"></script><script>
+"use strict";
+const EXPECTED_URL="https://zfmlfgpofjhjpnzqitpm.supabase.co";
+const $=id=>document.getElementById(id);
+let session=null,head=null,build=null,allowRestore=false,approved=null,busy=false;
+const validConfig=typeof SUPABASE_URL==="string"&&SUPABASE_URL===EXPECTED_URL&&typeof SUPABASE_PUBLISHABLE_KEY==="string"&&SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_");
+function notice(s){$("notice").textContent=s;}
+function clearApproval(){approved=null;}
+function controls(){
+ $("loginBtn").disabled=busy||!validConfig;
+ $("refresh").disabled=busy||!session;
+ $("logout").disabled=busy||!session;
+ $("target").disabled=busy||!head||!$("target").value;
+ $("validate").disabled=busy||!head||!$("target").value;
+ $("restore").disabled=busy||!approved||!allowRestore;
+}
+async function task(fn){if(busy)return;busy=true;controls();try{await fn();}catch(e){clearApproval();notice(e instanceof Error?e.message:"Błąd połączenia.");}finally{busy=false;controls();}}
+function reset(){
+ session=null;head=null;build=null;allowRestore=false;clearApproval();$("target").replaceChildren();$("build").textContent="—";$("login").hidden=false;$("panel").hidden=true;$("password").value="";
+}
+async function api(action,extra={}){
+ if(!session)throw Error("Zaloguj się ponownie.");
+ const response=await fetch(EXPECTED_URL+"/functions/v1/release-updater",{method:"POST",headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+session,"Content-Type":"application/json"},body:JSON.stringify({action,...extra}),cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(105000)});
+ const data=await response.json().catch(()=>({}));
+ if(response.status===401){reset();throw Error("Sesja wygasła. Zaloguj się ponownie.");}
+ if(!response.ok||data.ok!==true)throw Error(typeof data.error==="string"?data.error:"HTTP "+response.status);
+ return data;
+}
+async function load(){
+ clearApproval();head=null;build=null;allowRestore=false;$("target").replaceChildren();$("build").textContent="—";notice("Sprawdzanie uprawnień i wersji…");
+ const d=await api("restore_info");
+ if(d.branch!=="release-premium-4.3-production"||!Number.isSafeInteger(d.build)||!/^[a-f0-9]{40}$/.test(d.head||"")||!Array.isArray(d.targets))throw Error("Nieprawidłowa odpowiedź serwera.");
+ head=d.head;build=d.build;allowRestore=d.restore_enabled===true;
+ $("build").textContent=String(build);$("mode").textContent=allowRestore?"Przywracanie dostępne po sprawdzeniu wersji.":"Tryb diagnostyczny — przywracanie wyłączone.";
+ for(const t of d.targets){if(Number.isSafeInteger(t.build)){const o=document.createElement("option");o.value=String(t.build);o.textContent="Wydanie "+t.build+" — zatwierdzony kod";$("target").append(o);}}
+ notice("Administrator potwierdzony. "+(allowRestore?"Wybierz zatwierdzoną wersję.":"Można sprawdzić plan przywrócenia bez zapisu."));
+}
+$("form").addEventListener("submit",e=>{e.preventDefault();task(async()=>{
+ if(!validConfig)throw Error("Nieprawidłowa konfiguracja panelu.");
+ const email=$("email").value.trim(),password=$("password").value;$("password").value="";
+ notice("Logowanie…");
+ const r=await fetch(EXPECTED_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SUPABASE_PUBLISHABLE_KEY,"Content-Type":"application/json"},body:JSON.stringify({email,password}),cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(15000)});
+ const d=await r.json().catch(()=>({}));if(!r.ok||typeof d.access_token!=="string")throw Error("Nie udało się zalogować. Sprawdź dane administratora.");
+ session=d.access_token;
+ try{await load();$("login").hidden=true;$("panel").hidden=false;}catch(e){reset();throw e;}
+});});
+$("refresh").addEventListener("click",()=>task(load));
+$("target").addEventListener("change",()=>{clearApproval();controls();});
+$("validate").addEventListener("click",()=>task(async()=>{
+ clearApproval();const target=Number($("target").value);notice("Sprawdzanie planu przywrócenia…");
+ const d=await api("restore_validate",{target,expected_head:head,expected_build:build});
+ if(d.valid!==true||d.target!==target||d.next_build!==build+1||d.head!==head||!/^[a-f0-9]{64}$/.test(d.digest||""))throw Error("Nieprawidłowy wynik sprawdzenia.");
+ allowRestore=d.restore_enabled===true;
+ approved={target,expected_head:head,expected_build:build,digest:d.digest};
+ notice("Plan poprawny: kod "+target+" → nowe wydanie "+d.next_build+". Dane bez zmian. "+(allowRestore?"Możesz potwierdzić przywrócenie.":"Nie opublikowano plików; przywracanie wyłączone."));
+}));
+$("restore").addEventListener("click",()=>{if(!approved||!allowRestore||busy)return;const p=approved;if(!confirm("Przywrócić kod wydania "+p.target+" jako nowe wydanie? Rachunki nie zostaną cofnięte."))return;task(async()=>{
+ clearApproval();notice("Przywracanie…");const d=await api("restore",p);
+ if(d.applied!==true||d.build!==p.expected_build+1||!/^[a-f0-9]{40}$/.test(d.commit||""))throw Error("Nie potwierdzono publikacji. Odśwież stan przed kolejną próbą.");
+ head=null;build=null;allowRestore=false;notice("Opublikowano wydanie "+d.build+". Commit "+d.commit.slice(0,7)+". Sprawdź Cloudflare przed powrotem do aplikacji.");
+});});
+$("logout").addEventListener("click",()=>task(async()=>{const token=session;reset();notice("Wylogowano z panelu.");if(token){try{await fetch(EXPECTED_URL+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+token},credentials:"omit",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(8000)});}catch{}}}));
+if(!validConfig)notice("Nieprawidłowa konfiguracja. Nie wpisuj danych logowania.");
+controls();
+</script></body></html>
